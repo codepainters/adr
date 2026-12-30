@@ -59,6 +59,11 @@ inline std::string_view normalize(std::string_view v,
     throw std::runtime_error{utf8proc_errmsg(decomposed_size)};
   }
 
+  // "ł" has no Unicode decomposition, so STRIPMARK doesn't turn it into "l".
+  // "Ł" is already "ł" here due to CASEFOLD.
+  std::replace(decomposed.data(), decomposed.data() + decomposed_size,
+               utf8proc_int32_t{0x0142}, utf8proc_int32_t{'l'});
+
   auto const reencoded_size = utf8proc_reencode(
       decomposed.data(), decomposed_size, static_cast<utf8proc_option_t>(0));
   return {reinterpret_cast<char const*>(decomposed.data()),
